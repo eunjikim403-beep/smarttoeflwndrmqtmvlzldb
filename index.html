@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TOEFL Speaking Mock 2026</title>
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      #passwordGate {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background:
+          linear-gradient(135deg, rgba(31, 111, 235, 0.12), transparent 34%),
+          linear-gradient(315deg, rgba(23, 132, 91, 0.12), transparent 32%),
+          #f7f9fc;
+      }
+      #passwordGate.hidden {
+        display: none !important;
+      }
+      .pw-card {
+        width: min(400px, calc(100% - 40px));
+        border: 1px solid #d8dee8;
+        border-radius: 12px;
+        background: rgba(255,255,255,0.92);
+        box-shadow: 0 18px 50px rgba(23,33,43,0.12);
+        padding: 40px 36px;
+        display: grid;
+        gap: 18px;
+      }
+      .pw-card .kicker {
+        margin: 0 0 4px;
+        color: #124aa1;
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+      .pw-card h2 {
+        margin: 0;
+        font-size: 1.6rem;
+        color: #17212b;
+      }
+      .pw-card p {
+        margin: 0;
+        color: #596779;
+        font-size: 0.95rem;
+        line-height: 1.6;
+      }
+      .pw-input {
+        width: 100%;
+        min-height: 48px;
+        border: 1px solid #d8dee8;
+        border-radius: 8px;
+        padding: 0 14px;
+        font-size: 1rem;
+        font-family: inherit;
+        box-sizing: border-box;
+        outline: none;
+      }
+      .pw-input:focus {
+        border-color: #1f6feb;
+      }
+      .pw-error {
+        color: #c84d38;
+        font-size: 0.88rem;
+        min-height: 20px;
+        margin: 0;
+      }
+      .pw-btn {
+        min-height: 48px;
+        border: 0;
+        border-radius: 8px;
+        padding: 0 20px;
+        cursor: pointer;
+        font-weight: 700;
+        font-family: inherit;
+        font-size: 1rem;
+        background: #1f6feb;
+        color: white;
+      }
+      .pw-btn:hover {
+        background: #124aa1;
+      }
+    </style>
+  </head>
+  <body>
+
+    <!-- 비밀번호 화면 -->
+    <div id="passwordGate">
+      <div class="pw-card">
+        <div>
+          <p class="kicker">TOEFL iBT Speaking</p>
+          <h2>2026 Mock Speaking</h2>
+        </div>
+        <p>수업용 비밀번호를 입력하세요.</p>
+        <input class="pw-input" id="pwInput" type="password" placeholder="비밀번호 입력" />
+        <p class="pw-error" id="pwError"></p>
+        <button class="pw-btn" id="pwBtn" type="button">입장하기</button>
+      </div>
+    </div>
+
+    <main class="shell">
+      <section class="topbar" aria-label="시험 정보">
+        <div>
+          <p class="eyebrow">TOEFL iBT Speaking</p>
+          <h1>2026 Mock Speaking</h1>
+        </div>
+        <div class="status-grid">
+          <div>
+            <span>문항</span>
+            <strong id="questionCount">0 / 18</strong>
+          </div>
+          <div>
+            <span>남은 시간</span>
+            <strong id="timer">--:--</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="stage" id="introView">
+        <div class="intro-copy">
+          <p class="kicker">수업 연습용</p>
+          <h2>동성로YBM 스마트토플 김은지 강사 수업 연습용입니다.</h2>
+          <p>중급 스피킹B반 수업에서 배운 스피킹 문제를 랜덤으로 시험처럼 연습합니다.</p>
+        </div>
+        <div class="intro-panel" aria-label="시험 구성">
+          <div class="format-row">
+            <span>Part A</span>
+            <strong>Listen and Repeat</strong>
+          </div>
+          <div class="format-row">
+            <span>Part B</span>
+            <strong>Take an Interview</strong>
+          </div>
+          <button class="primary" id="startBtn" type="button">Start Mock Test</button>
+          <button class="secondary" id="micSetupBtn" type="button">Allow Microphone</button>
+        </div>
+      </section>
+
+      <section class="stage hidden" id="testView">
+        <div class="question-jump" aria-label="문항 선택">
+          <label for="questionSelect">Question</label>
+          <select id="questionSelect"></select>
+        </div>
+        <div class="prompt-card">
+          <div class="prompt-meta">
+            <span id="taskType">Task</span>
+            <span id="phaseLabel">Ready</span>
+          </div>
+          <h2 id="promptTitle">Question</h2>
+          <p id="promptText"></p>
+          <audio class="prompt-audio hidden" id="promptAudioPlayer" controls></audio>
+        </div>
+
+        <div class="control-panel">
+          <div class="response-timer" aria-live="polite">
+            <span id="timerMode">Ready</span>
+            <strong id="largeTimer">--:--</strong>
+          </div>
+          <div class="meter">
+            <div id="progressBar"></div>
+          </div>
+          <div class="controls">
+            <button class="secondary" id="playBtn" type="button">Play Prompt</button>
+            <button class="primary" id="recordBtn" type="button">Record Answer</button>
+            <button class="secondary" id="nextBtn" type="button">Next</button>
+            <button class="secondary" id="reviewBtn" type="button">Review Answers</button>
+          </div>
+          <div class="current-recording hidden" id="currentRecording">
+            <div>
+              <strong>Current recording</strong>
+              <span id="currentRecordingStatus">Ready to review.</span>
+            </div>
+            <audio id="currentAudio" controls></audio>
+            <button class="save-button" id="currentDownloadBtn" type="button">Download</button>
+          </div>
+          <div class="set-recordings hidden" id="setRecordings">
+            <div class="set-recordings-head">
+              <strong id="setRecordingsTitle">Recordings</strong>
+              <span id="setRecordingsSummary">No recordings yet.</span>
+            </div>
+            <div class="set-recordings-list" id="setRecordingsList"></div>
+          </div>
+          <p class="hint" id="hintText">Press Start when you are ready.</p>
+        </div>
+      </section>
+
+      <section class="stage hidden" id="resultsView">
+        <div class="results-head">
+          <p class="kicker">Review</p>
+          <h2>녹음한 답변을 다시 듣고 자가 채점하세요.</h2>
+          <p>각 문항을 1-6점으로 평가한 뒤, 평균 점수를 확인할 수 있습니다.</p>
+        </div>
+        <div class="score-box">
+          <strong id="averageScore">--</strong>
+          <span>Estimated speaking band</span>
+        </div>
+        <div class="recordings" id="recordings"></div>
+        <button class="primary" id="restartBtn" type="button">Restart Test</button>
+      </section>
+    </main>
+
+    <script>
+      (function () {
+        const PW = 'wndrmqtmvlzldb';
+        const gate = document.getElementById('passwordGate');
+        const input = document.getElementById('pwInput');
+        const btn = document.getElementById('pwBtn');
+        const error = document.getElementById('pwError');
+
+        function tryUnlock() {
+          if (input.value === PW) {
+            gate.classList.add('hidden');
+          } else {
+            error.textContent = '비밀번호가 올바르지 않습니다. 다시 입력해 주세요.';
+            input.value = '';
+            input.focus();
+          }
+        }
+
+        btn.addEventListener('click', tryUnlock);
+        input.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') tryUnlock();
+        });
+      })();
+    </script>
+    <script src="app.js"></script>
+  </body>
+</html>
